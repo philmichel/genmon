@@ -82,3 +82,17 @@ jobs:
           body: "New Genmon release detected. See the full release notes [here](https://github.com/jgyates/genmon/releases/tag/${{ env.VERSION }})."
           draft: false
           prerelease: false
+
+      # Only after a successful build, so the nightly check retries a failed one
+      - name: Update version file
+        run: |
+          echo "{\"version\": \"${VERSION}\"}" > version.json
+          if git diff --quiet version.json; then
+            exit 0
+          fi
+          git config --global user.name "${{ github.actor }}"
+          git config --global user.email "${{ github.actor }}@users.noreply.github.com"
+          git add version.json
+          git commit -m "Update version to ${VERSION}"
+          git pull --rebase
+          git push

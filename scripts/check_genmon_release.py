@@ -10,7 +10,11 @@ import requests
 def get_latest_genmon_release():
     """Fetch the latest release from jgyates/genmon."""
     url = "https://api.github.com/repos/jgyates/genmon/releases/latest"
-    response = requests.get(url)
+    headers = {}
+    token = os.getenv("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    response = requests.get(url, headers=headers, timeout=30)
     response.raise_for_status()
     data = response.json()
     # Tag format is V1.19.07, we strip the V prefix for our version
