@@ -24,9 +24,9 @@ RUN sed -i 's/strlist_json = False/strlist_json = True/g' /app/genmon/conf/genmq
 RUN sed -i 's/flush_interval = 0/flush_interval = 60/g' /app/genmon/conf/genmqtt.conf
 RUN sed -i 's/blacklist = Monitor,Run Time,Monitor Time,Generator Time,External Data/blacklist = Run Time,Monitor Time,Generator Time,Platform Stats,Communication Stats/g' /app/genmon/conf/genmqtt.conf
 
-# Force to use virtualenv
-RUN mkdir -p /usr/lib/python3.14
-RUN echo '' >> /usr/lib/python3.14/EXTERNALLY-MANAGED
+# Force to use virtualenv: genmonmaint.sh looks for this file under the running Python version
+RUN dir="/usr/lib/python$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')" && \
+    mkdir -p "$dir" && touch "$dir/EXTERNALLY-MANAGED"
 
 # Install Genmon requirements
 RUN cd /app/genmon && ./genmonmaint.sh -i -n -s
